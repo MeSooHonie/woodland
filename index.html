@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061b15">
+<meta name="description" content="Watch one lakeshore change through 15 weather and seasonal scenes. Pick a scene, take the tour or download Woodland to run offline.">
+<meta name="author" content="Jordan Holmes · Holmes Web">
+<meta property="og:title" content="Woodland · An animated lakeshore">
+<meta property="og:description" content="From golden hour to midnight rain. Explore 15 scenes in your browser.">
+<meta property="og:image" content="https://mesoohonie.github.io/woodland/images/golden-hour.webp">
+<title>Woodland · Holmes Web</title>
+<link rel="stylesheet" href="surface.css">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#f5d18a;--paper:#fff8e9;--line:#f5d18a50}
+body{margin:0;background:#061b15;color:var(--paper);font:16px/1.35 system-ui,sans-serif;overflow:hidden}
+.sky-frame{position:relative;overflow:hidden;height:100vh;height:100dvh;width:100%;isolation:isolate;pointer-events:none}
+#ui{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;background:linear-gradient(#03150eb0,transparent 21%,transparent 64%,#03150eac);padding:clamp(14px,3.5vw,60px);padding-top:max(clamp(14px,3.5vw,60px),env(safe-area-inset-top));padding-bottom:max(clamp(14px,3.5vw,60px),env(safe-area-inset-bottom))}
+#ui[hidden]{display:none}
+body.clean{cursor:none}
+header,.brand,.controls,.group,button,.chooser{display:flex;align-items:center}
+header{justify-content:space-between;text-shadow:0 2px 10px #00180c}
+.brand{gap:12px}
+.brand b{font:normal 25px Georgia,serif;letter-spacing:.03em}
+.brand small{display:block;color:var(--gold);font-size:11px;font-weight:650;letter-spacing:.2em;text-transform:uppercase}
+.brand svg{width:42px;height:42px;color:var(--gold)}
+svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px;flex:none}
+button,select{font:inherit;color:inherit;min-height:44px;cursor:pointer;border:0;background:none}
+button{justify-content:center;gap:7px;min-width:44px;border-radius:32px;padding:0 12px;font-size:14px;font-weight:600}
+button:hover,select:hover{background:#fff6da18}
+button:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button[aria-pressed=true]{background:var(--gold);color:#082218}
+.panel,#hide{pointer-events:auto;border:1px solid var(--line);background:#051d17eb;box-shadow:0 12px 42px #020f0c3d}
+#hide{padding-inline:15px}
+.panel{align-self:center;width:min(100%,680px);border-radius:22px;padding:13px 18px 16px}
+.summary{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:0 4px 11px;border-bottom:1px solid var(--line);font-size:14px;color:#d6e4da}
+#counter{font-variant-numeric:tabular-nums;letter-spacing:.08em;color:var(--gold)}
+.controls{padding-top:11px;gap:10px}
+.group{gap:4px;justify-content:space-between}
+#pick{flex:1;min-width:0}
+.chooser{position:relative;flex:1;min-width:0;justify-content:center}
+.chooser svg{position:absolute;right:7px;color:var(--gold);pointer-events:none;width:15px}
+select{appearance:none;width:100%;padding:4px 26px 4px 7px;border-radius:12px;font:normal clamp(20px,2.3vw,26px) Georgia,serif}
+option{background:#09251c;color:var(--paper);font:16px system-ui}
+#pick button{border:1px solid var(--line);color:var(--gold);padding:0}
+#actions{border-left:1px solid var(--line);padding-left:10px}
+#actions button{padding:0 14px}
+#motion:disabled{cursor:default;color:#d6e4da}
+@media(max-width:690px){
+ .panel{padding:12px;width:min(100%,430px)}.controls{display:block}
+ #actions{margin-top:10px;border:0;padding:9px 0 0;border-top:1px solid var(--line);justify-content:space-evenly}
+ .summary{font-size:13px}.brand svg{width:34px;height:34px}.brand b{font-size:22px}#hide{font-size:0;gap:0;padding:0}
+ #actions button{flex:1;padding:0 6px}
+}
+@media(max-height:420px){#ui{padding:10px}.summary{display:none}.panel{padding:6px 12px}.controls{padding-top:0}#actions{margin-top:4px;padding-top:4px}}
+</style>
+</head>
+<body>
+<main class="sky-frame" aria-hidden="true">
+ <div class="lake" data-plate="golden-hour"><img class="lake-art" src="images/golden-hour.webp" alt=""></div>
+ <div class="wind-sprigs"><img src="images/branches.webp" alt=""></div>
+ <canvas class="weather-air"></canvas>
+</main>
+<div id="ui">
+ <header>
+  <div class="brand">
+   <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M14 28l6-8h-3l7-10 7 10h-3l6 8H14ZM24 28v4M11 33Q17 31 24 33T37 33M16 37Q19 36 24 37T32 37"/></svg>
+   <div><small>Holmes Web</small><b>Woodland</b></div>
+  </div>
+  <button id="hide" aria-label="Hide controls. Tap the scene or press H to restore." title="Hide controls · H">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M2 12q4-6 6-6m4-1q6 0 10 7l-3 4M4 14q5 7 12 4M9 10a3 3 0 004 5"/></svg>Hide controls
+  </button>
+ </header>
+ <section class="panel" aria-label="Scene controls">
+  <div class="summary"><span id="meta"></span><span id="counter" aria-live="polite" aria-atomic="true"></span></div>
+  <div class="controls">
+   <div class="group" id="pick">
+    <button type="button" aria-label="Previous scene" id="prev" title="Previous scene · Left arrow"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg></button>
+    <div class="chooser"><select id="scene" aria-label="Choose a scene"></select><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6"/></svg></div>
+    <button type="button" aria-label="Next scene" id="next" title="Next scene · Right arrow"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6"/></svg></button>
+   </div>
+   <div class="group" id="actions">
+    <button id="motion" title="Pause motion · Space"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="motionIcon" d="M8 5v14M16 5v14"/></svg><span id="motionText">Pause</span></button>
+    <button id="tour" aria-pressed="false" title="Change scene every eight seconds · T"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 019-9q6 0 9 6m0-5v5h-5m5 3a9 9 0 01-9 9q-6 0-9-6m0 5v-5h5"/></svg><span id="tourText">Tour</span></button>
+   </div>
+  </div>
+ </section>
+</div>
+<script src="woodland.js"></script>
+<script>
+'use strict';
+const {scenes,showScene,weatherNames,phaseNames}=Woodland;
+const byId=id=>document.getElementById(id);
+const frame=document.querySelector('.sky-frame'), select=byId('scene'), ui=byId('ui'), motion=byId('motion');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)'), query=new URLSearchParams(location.search);
+let index=Math.max(0,scenes.findIndex(s=>s.id===query.get('scene')));
+let paused=query.get('still')==='1',tour=query.get('tour')==='1'&&!paused,stop=()=>{},timer;
+for(const s of scenes)select.add(new Option(s.name,s.id));
+function schedule(){
+ clearTimeout(timer);
+ if(tour&&!document.hidden)timer=setTimeout(()=>choose(index+1),8000);
+}
+function choose(i){
+ index=(i+scenes.length)%scenes.length;
+ const s=scenes[index],frozen=paused||reduced.matches;
+ select.value=s.id;
+ document.title=s.name+' · Woodland · Holmes Web';
+ byId('meta').textContent=phaseNames[s.phase]+' · '+weatherNames[s.weather]+' · '+Math.round(s.wind*3.6)+' km/h';
+ byId('counter').textContent=String(index+1).padStart(2,'0')+' / '+scenes.length;
+ motion.disabled=reduced.matches;
+ motion.title=reduced.matches?'Reduced motion is enabled':frozen?'Resume motion · Space':'Pause motion · Space';
+ byId('motionText').textContent=reduced.matches?'Still':frozen?'Play':'Pause';
+ byId('motionIcon').setAttribute('d',frozen?'M7 4l12 8-12 8Z':'M8 5v14M16 5v14');
+ byId('tour').setAttribute('aria-pressed',String(tour));
+ byId('tourText').textContent=tour?'End tour':'Tour';
+ stop();
+ stop=showScene(frame,s,frozen,'images/');
+ schedule();
+}
+function toggleUI(hide){
+ ui.hidden=hide;
+ document.body.classList.toggle('clean',hide);
+ if(!hide)byId('hide').focus({preventScroll:true});
+}
+function move(step){tour=false;choose(index+step)}
+function play(){if(!reduced.matches){paused=!paused;tour=false;choose(index)}}
+function cycle(){tour=!tour;if(tour)paused=false;choose(index)}
+byId('prev').onclick=()=>move(-1);
+byId('next').onclick=()=>move(1);
+byId('tour').onclick=cycle;
+motion.onclick=play;
+select.onchange=()=>{tour=false;choose(select.selectedIndex)};
+byId('hide').onclick=()=>toggleUI(true);
+document.addEventListener('click',e=>{if(ui.hidden&&!ui.contains(e.target))toggleUI(false)});
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const k=e.key.toLowerCase();
+ if(ui.hidden&&(k==='escape'||k==='tab'))return toggleUI(false);
+ if(e.target===select&&!ui.hidden)return;
+ if(k==='h')toggleUI(!ui.hidden);
+ else if(k==='t')cycle();
+ else if(k==='arrowleft')move(-1);
+ else if(k==='arrowright')move(1);
+ else if(k===' '&&(ui.hidden||e.target.tagName!=='BUTTON')){e.preventDefault();play()}
+});
+reduced.addEventListener('change',()=>choose(index));
+document.addEventListener('visibilitychange',schedule);
+choose(index);
+if(query.get('clean')==='1')toggleUI(true);
+</script>
+</body>
+</html>

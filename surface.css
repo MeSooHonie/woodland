@@ -1,0 +1,38 @@
+/* The clear, overcast and night treatments work without a running animation. */
+.sky-frame .lake,.sky-frame .lake-art,.weather-air,.wind-sprigs{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sky-frame{isolation:isolate}
+.sky-frame .lake-art{object-fit:cover;object-position:63% 50%}
+.sky-frame .lake{overflow:hidden}
+.sky-frame .lake:after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--tint,transparent);transition:background-color .7s}
+.sky-frame[data-phase=day][data-season=spring][data-sky=clear]{--tint:linear-gradient(120deg,#20431d32,#e4ffc31a)}
+.sky-frame[data-phase=dawn][data-sky=clear]{--tint:linear-gradient(180deg,#77488a65,#ff8f7224 50%,#11354720)}
+.sky-frame[data-phase=dusk]:not([data-sky=clear]){--tint:linear-gradient(175deg,#25254455,#c87e6638 56%,#0d243855)}
+.sky-frame[data-phase=dawn]:not([data-sky=clear]){--tint:linear-gradient(#8787ad60,#abe3de14 70%)}
+.sky-frame[data-sky=drizzle]{--tint:linear-gradient(180deg,#57758826,#12373633)}
+.sky-frame[data-sky=rain]{--tint:linear-gradient(180deg,#10233547,#1027395c)}
+.sky-frame[data-sky=fog]{--tint:linear-gradient(#d3e2de32,#cbe3ec40 52%,#78939822)}
+.sky-frame[data-sky=storm]{--tint:linear-gradient(180deg,#0717299c,#1e284977 54%,#09172888)}
+.sky-frame[data-phase=night]:not([data-sky=clear]){--tint:linear-gradient(180deg,#021631a8,#0c2145af 54%,#02142fc5)}
+.sky-frame[data-phase=night][data-sky=snow]{--tint:linear-gradient(160deg,#00102adb 18%,#0d2953ba 59%,#02122bdb)}
+.sky-frame[data-phase=night][data-sky=storm]{--tint:linear-gradient(#07112bd9,#101838b3)}
+.sky-frame[data-moving=true] .lake-art{animation:arrive .85s ease-out}
+@keyframes arrive{from{filter:brightness(.72)}to{filter:brightness(1)}}
+.sky-frame .wind-sprigs{display:flex;align-items:flex-end;transform-origin:bottom center}
+.sky-frame .wind-sprigs img{width:100%;height:auto;max-height:93%;object-fit:fill}
+.sky-frame[data-moving=true] .wind-sprigs{animation:tree-wind var(--breeze,7s) ease-in-out infinite alternate}
+@keyframes tree-wind{
+  0%{transform:scale(1.04) translateX(0)}
+  62%{transform:scale(1.04) translateX(var(--sway)) rotate(var(--lean))}
+  100%{transform:scale(1.04) translateX(calc(var(--sway)*.38)) rotate(calc(var(--lean)*.6))}
+}
+.sky-frame[data-phase=night] .wind-sprigs,.sky-frame:not([data-sky=clear]) .wind-sprigs{filter:saturate(.45) brightness(.54)}
+.sky-frame[data-season=winter] .wind-sprigs,.sky-frame[data-sky=snow] .wind-sprigs{opacity:.19}
+.sky-frame[data-season=autumn] .wind-sprigs{filter:sepia(.42)}
+.sky-frame .weather-air{z-index:1}
+@media(max-width:940px) and (orientation:portrait), (max-width:800px){
+ .sky-frame .lake-art{object-position:66% 50%}
+ .sky-frame .wind-sprigs img{height:32%}
+}
+@media(prefers-reduced-motion:reduce){
+ .sky-frame .wind-sprigs,.sky-frame .lake-art{animation:none!important}
+}

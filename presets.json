@@ -1,0 +1,152 @@
+[
+  {
+    "id": "golden",
+    "name": "Golden hour",
+    "weather": "clear",
+    "phase": "dusk",
+    "season": "summer",
+    "wind": 2,
+    "direction": 260,
+    "intensity": 0.28
+  },
+  {
+    "id": "spring",
+    "name": "Spring bloom",
+    "weather": "clear",
+    "phase": "day",
+    "season": "spring",
+    "wind": 5,
+    "direction": 290,
+    "intensity": 0.68
+  },
+  {
+    "id": "summer",
+    "name": "Summer sun",
+    "weather": "clear",
+    "phase": "day",
+    "season": "summer",
+    "wind": 2,
+    "direction": 245,
+    "intensity": 0.45
+  },
+  {
+    "id": "autumn",
+    "name": "Autumn breeze",
+    "weather": "clear",
+    "phase": "dusk",
+    "season": "autumn",
+    "wind": 8,
+    "direction": 285,
+    "intensity": 0.85
+  },
+  {
+    "id": "winter",
+    "name": "Winter light",
+    "weather": "clear",
+    "phase": "day",
+    "season": "winter",
+    "wind": 3,
+    "direction": 65,
+    "intensity": 0.28
+  },
+  {
+    "id": "dawn",
+    "name": "First light",
+    "weather": "clear",
+    "phase": "dawn",
+    "season": "spring",
+    "wind": 2,
+    "direction": 70,
+    "intensity": 0.34
+  },
+  {
+    "id": "mist",
+    "name": "Lake mist",
+    "weather": "fog",
+    "phase": "dawn",
+    "season": "summer",
+    "wind": 1,
+    "direction": 110,
+    "intensity": 0.9
+  },
+  {
+    "id": "clouds",
+    "name": "Windy skies",
+    "weather": "cloudy",
+    "phase": "day",
+    "season": "summer",
+    "wind": 13,
+    "direction": 255,
+    "intensity": 0.55
+  },
+  {
+    "id": "drizzle",
+    "name": "Light rain",
+    "weather": "drizzle",
+    "phase": "day",
+    "season": "spring",
+    "wind": 2,
+    "direction": 205,
+    "intensity": 0.22
+  },
+  {
+    "id": "rain",
+    "name": "Steady rain",
+    "weather": "rain",
+    "phase": "day",
+    "season": "summer",
+    "wind": 6,
+    "direction": 285,
+    "intensity": 0.84
+  },
+  {
+    "id": "storm",
+    "name": "Thunderstorm",
+    "weather": "storm",
+    "phase": "dusk",
+    "season": "summer",
+    "wind": 11,
+    "direction": 270,
+    "intensity": 0.98
+  },
+  {
+    "id": "snow",
+    "name": "Snowfall",
+    "weather": "snow",
+    "phase": "day",
+    "season": "winter",
+    "wind": 3,
+    "direction": 240,
+    "intensity": 0.85
+  },
+  {
+    "id": "night",
+    "name": "Moonlight",
+    "weather": "clear",
+    "phase": "night",
+    "season": "summer",
+    "wind": 1,
+    "direction": 220,
+    "intensity": 0.4
+  },
+  {
+    "id": "night-rain",
+    "name": "Midnight rain",
+    "weather": "rain",
+    "phase": "night",
+    "season": "autumn",
+    "wind": 4,
+    "direction": 75,
+    "intensity": 0.68
+  },
+  {
+    "id": "night-snow",
+    "name": "Winter night",
+    "weather": "snow",
+    "phase": "night",
+    "season": "winter",
+    "wind": 1,
+    "direction": 210,
+    "intensity": 0.68
+  }
+]

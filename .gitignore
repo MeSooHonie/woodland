@@ -1,0 +1,29 @@
+# Local configuration, credentials and browser sessions
+.env
+.env.*
+.dev.vars*
+*.pem
+*.key
+*.p12
+*.pfx
+*.kdbx
+.npmrc
+credentials*.json
+secrets*.json
+.auth/
+.wrangler/
+*.sqlite*
+*.db
+
+# Temporary files and build output
+node_modules/
+coverage/
+dist/
+*.log
+*.zip
+*.bundle
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
