@@ -38,7 +38,9 @@ test('Each landscape and the branch overlay have complete WebP containers', () =
 test('The offline entry point has working local references and valid inline JavaScript', () => {
   const links = [...html.matchAll(/\b(?:src|href)="([^"]+)"/g)].map(m => m[1]);
   assert.ok(links.includes('woodland.js') && links.includes('surface.css'));
+  assert.equal(links.filter(link => link === 'https://github.com/MeSooHonie').length, 1);
   for (const path of links) {
+    if (path === 'https://github.com/MeSooHonie') continue; // Optional creator link
     assert.match(path, /^[a-zA-Z0-9_\-./]+$/);
     assert.ok(!path.startsWith('/') && !path.includes('..'));
     assert.ok(file(path).length > 0, path);

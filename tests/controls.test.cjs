@@ -11,7 +11,7 @@ const controls = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const viewer = vm.runInNewContext(read('woodland.js') + '\nWoodland', {}, {timeout: 1000});
 
 // Exercise the page's actual controls without drawing on a canvas or waiting on real timers.
-function openViewer(search = '', reduced = false) {
+function openViewer(search = '', reduced = false, extras = {}) {
   const events = {};
   const elements = {};
   for (const [,id] of html.matchAll(/\bid="([^"]+)"/g)) {
@@ -29,7 +29,7 @@ function openViewer(search = '', reduced = false) {
     addEventListener(name, fn) { events[name] = fn; }
   };
   vm.runInNewContext(controls, {
-    document, URLSearchParams, location: {search}, Option: class {},
+    ...extras, document, URLSearchParams, location: {search}, Option: class {},
     matchMedia: () => ({matches: reduced, addEventListener() {}}),
     setTimeout(fn, ms) { timers.set(fn, ms); return fn; },
     clearTimeout(fn) { timers.delete(fn); },
@@ -93,4 +93,23 @@ test('Reduced motion keeps scenes still even after a keyboard shortcut', () => {
   key(' ');
   key('ArrowRight');
   assert.equal(frame.paused, true);
+});
+
+test('Copy scene link only shares the public ID of the selected scene', async () => {
+  let url;
+  const navigator = {clipboard: {writeText(value) { url = value; }}};
+  const {elements, key} = openViewer('?scene=storm&extra=omit-this', false, {navigator});
+  assert.equal(url, undefined);
+  key('ArrowRight');
+  await elements.copy.onclick();
+  assert.equal(url, 'https://mesoohonie.github.io/woodland/?scene=snow');
+  assert.match(elements.feedback.textContent, /Snowfall/);
+});
+
+test('A browser without clipboard access offers a manual link', async () => {
+  let offered;
+  const window = {prompt(_, value) { offered = value; }};
+  const {elements} = openViewer('?scene=unknown', false, {window});
+  await elements.copy.onclick();
+  assert.equal(offered, 'https://mesoohonie.github.io/woodland/?scene=golden');
 });
