@@ -25,6 +25,8 @@ Download and extract the ZIP. Keep the folder together and open **index.html** i
 
 The viewer honours reduced motion. The tour is optional. Select a scene to stop the tour.
 
+Choose **Copy scene link** to share your current view. Only the scene name goes into the public URL. The **GitHub** link opens [Jordan Holmes’s profile](https://github.com/MeSooHonie).
+
 ## How it works
 
 Woodland layers painted scenery, a foreground of branches and a Canvas 2D particle system. Wind speed and direction change the motion. The renderer draws at a lower frame rate on small screens and stops work when the tab is hidden.

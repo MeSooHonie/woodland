@@ -33,6 +33,14 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-
 button[aria-pressed=true]{background:var(--gold);color:#082218}
 .panel,#hide{pointer-events:auto;border:1px solid var(--line);background:#051d17eb;box-shadow:0 12px 42px #020f0c3d}
 #hide{padding-inline:15px}
+.tools{display:flex;align-items:center;gap:8px;position:relative}
+#creator,#copy{display:flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:0 14px;color:var(--paper);font-size:14px;font-weight:600;text-decoration:none;pointer-events:auto;background:#051d17eb;border:1px solid var(--line);border-radius:32px}
+#creator{color:var(--gold)}
+#creator svg{width:16px;height:16px}
+#creator:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#creator:hover,#copy:hover,#hide:hover{background:#173c2e}
+#feedback{position:absolute;top:calc(100% + 10px);right:0;background:#051d17f2;border-radius:12px;font-size:14px;white-space:nowrap}
+#feedback:not(:empty){padding:10px 14px}
 .panel{align-self:center;width:min(100%,680px);border-radius:22px;padding:13px 18px 16px}
 .summary{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:0 4px 11px;border-bottom:1px solid var(--line);font-size:14px;color:#d6e4da}
 #counter{font-variant-numeric:tabular-nums;letter-spacing:.08em;color:var(--gold)}
@@ -48,11 +56,14 @@ option{background:#09251c;color:var(--paper);font:16px system-ui}
 #actions button{padding:0 14px}
 #motion:disabled{cursor:default;color:#d6e4da}
 @media(max-width:690px){
+ .tools{gap:5px}#creator,#copy{padding:0;gap:0}#creator{padding:0 10px;font-size:13px}#creator svg,#copy span{display:none}
  .panel{padding:12px;width:min(100%,430px)}.controls{display:block}
  #actions{margin-top:10px;border:0;padding:9px 0 0;border-top:1px solid var(--line);justify-content:space-evenly}
  .summary{font-size:13px}.brand svg{width:34px;height:34px}.brand b{font-size:22px}#hide{font-size:0;gap:0;padding:0}
  #actions button{flex:1;padding:0 6px}
 }
+@media(max-width:375px){.brand svg{display:none}.brand b{font-size:20px}.brand small{font-size:9px}}
+@media(max-width:315px){#creator span{display:none}#creator svg{display:block}}
 @media(max-height:420px){#ui{padding:10px}.summary{display:none}.panel{padding:6px 12px}.controls{padding-top:0}#actions{margin-top:4px;padding-top:4px}}
 </style>
 </head>
@@ -68,9 +79,14 @@ option{background:#09251c;color:var(--paper);font:16px system-ui}
    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M14 28l6-8h-3l7-10 7 10h-3l6 8H14ZM24 28v4M11 33Q17 31 24 33T37 33M16 37Q19 36 24 37T32 37"/></svg>
    <div><small>Holmes Web</small><b>Woodland</b></div>
   </div>
+  <nav class="tools" aria-label="Woodland links and display">
+   <a id="creator" href="https://github.com/MeSooHonie" target="_blank" rel="noopener noreferrer" aria-label="Jordan Holmes on GitHub" title="Follow Jordan Holmes on GitHub"><span>GitHub</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
+   <button type="button" id="copy" aria-label="Copy scene link" title="Copy scene link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6m-5-3 1-1a5 5 0 0 1 8 8l-2 2m-7 3-1 1a5 5 0 0 1-8-8l2-2" transform="translate(2 1) scale(.92)"/></svg><span>Copy scene link</span></button>
   <button id="hide" aria-label="Hide controls. Tap the scene or press H to restore." title="Hide controls · H">
    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M2 12q4-6 6-6m4-1q6 0 10 7l-3 4M4 14q5 7 12 4M9 10a3 3 0 004 5"/></svg>Hide controls
   </button>
+  <span id="feedback" role="status" aria-live="polite"></span>
+  </nav>
  </header>
  <section class="panel" aria-label="Scene controls">
   <div class="summary"><span id="meta"></span><span id="counter" aria-live="polite" aria-atomic="true"></span></div>
@@ -126,6 +142,23 @@ function toggleUI(hide){
 function move(step){tour=false;choose(index+step)}
 function play(){if(!reduced.matches){paused=!paused;tour=false;choose(index)}}
 function cycle(){tour=!tour;if(tour)paused=false;choose(index)}
+// Only share the public scene ID. Never copy a local path or incoming query details.
+function publicSceneLink(){
+ return 'https://mesoohonie.github.io/woodland/?scene='+encodeURIComponent(scenes[index].id);
+}
+let noticeTimer;
+byId('copy').onclick=async()=>{
+ const link=publicSceneLink();
+ const name=scenes[index].name;
+ try{
+  await navigator.clipboard.writeText(link);
+  byId('feedback').textContent=name+' link copied';
+  clearTimeout(noticeTimer);
+  noticeTimer=setTimeout(()=>{byId('feedback').textContent=''},2400);
+ }catch{
+  window.prompt('Copy the public link for '+name,link);
+ }
+};
 byId('prev').onclick=()=>move(-1);
 byId('next').onclick=()=>move(1);
 byId('tour').onclick=cycle;
